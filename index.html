@@ -21,11 +21,6 @@
     </div>
   </header>
   <main class="wrap">
-    <section class="intro">
-      <div class="eyebrow">YOUR DAILY RHYTHM</div>
-      <h1>Make time for reminders.</h1>
-      <p>Pick your time blocks and set a delay. Your plan repeats on your chosen days.</p>
-    </section>
     <section class="hero" aria-labelledby="next-label">
       <div class="hero-content">
         <div id="next-label" class="hero-label"><span class="pulse"></span> NEXT REMINDER</div>
@@ -45,16 +40,20 @@
       </div>
       <div class="setting-row delay-row">
         <div><label for="delay" class="field-title">Remind me after</label><p>Minutes from the start of each selected block.</p></div>
-        <div class="number-box"><input id="delay" type="number" min="0" max="1440" step="1" inputmode="numeric" value="15" aria-describedby="delay-help"><span>min</span></div>
+        <div class="number-box"><input id="delay" type="number" min="0" max="1440" step="1" inputmode="numeric" value="15"><span>min</span></div>
       </div>
-      <p id="delay-help" class="hint">Choose 0–1,440 minutes. For example, 15 minutes from 10:30 is 10:45. Longer delays can fall in a later block or day.</p>
+      <div class="setting-row">
+        <div><label for="sound" class="field-title">Play a beep</label><p>One short sound when a reminder is due while the app is open.</p></div>
+        <label class="switch"><input id="sound" type="checkbox"><span></span></label>
+      </div>
+      <p id="sound-status" class="hint" role="status" hidden></p>
     </section>
     <section class="panel settings" aria-labelledby="range-title">
       <div class="eyebrow">DATE RANGE</div><h2 id="range-title">Schedule dates</h2>
-      <p class="sub">Choose the first and last dates for block starts. Leave either blank for no limit.</p>
+      <p class="sub">Choose the first and last dates for block starts.</p>
       <div class="date-fields">
-        <label>Start date<input id="start-date" type="date"></label>
-        <label>End date<input id="end-date" type="date"></label>
+        <label>Start date<input id="start-date" type="date" required></label>
+        <label>End date<input id="end-date" type="date" required></label>
       </div>
     </section>
     <section class="schedule" aria-labelledby="schedule-title">
@@ -70,13 +69,11 @@
       <p>Easy Check can alert you while it is open. Browsers may suspend it in the background. For reminders when it is closed, export a recurring calendar schedule.</p>
       <div class="delivery-actions">
         <button id="permission" class="primary">Enable notifications</button>
-        <button id="test" class="secondary">Test alert</button>
         <button id="export" class="secondary">Export to calendar</button>
       </div>
       <p id="delivery-status" class="hint" role="status" aria-live="polite"></p>
       <details><summary>Install on iPhone</summary><p>Open this site in Safari over HTTPS. Tap Share, then Add to Home Screen. Open Easy Check from its icon. On iOS 16.4 or later, installed web apps can request notification permission. Closed-app push requires a server, which this version does not include.</p></details>
-      <details><summary>Remove imported calendar reminders</summary><p>Easy Check cannot delete events from your phone’s calendar. If you imported them into a separate Easy Check calendar, open Calendar → Calendars → ⓘ beside that calendar → Delete Calendar. This removes all events in that calendar. If you used your regular calendar, delete each Easy Check recurring series and choose the option to delete all events. Check the calendar name before deleting anything.</p><p>For the next import, create a dedicated Easy Check calendar first and import there if your calendar app offers a destination. Pausing Easy Check alone will not remove imported events.</p></details>
-      <details><summary>Using calendar reminders</summary><p>Export creates recurring events on your selected weekdays with an alert at each selected reminder time, even if Easy Check is closed. Open the downloaded .ics file in your calendar and confirm the import. Changes and pauses here do not update imported events. Delete the old recurring events before importing a replacement. Calendar alert delivery depends on your calendar settings.</p></details>
+      <details><summary>Using calendar reminders</summary><p>Export creates recurring events on your selected weekdays with an alert at each selected reminder time, even if Easy Check is closed. Open the downloaded .ics file in your calendar and confirm the import. Changes and pauses here do not update imported events. Delete the old recurring events before importing a replacement. The exported alert is set for the event start. Your calendar may add its own default alert; check the imported event for extra alerts.</p></details>
     </section>
     <section class="panel support" aria-labelledby="email-title">
       <div class="eyebrow">04 / EMAIL</div>

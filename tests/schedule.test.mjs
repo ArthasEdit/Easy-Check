@@ -36,3 +36,16 @@ test('legacy settings and invalid dates',()=>{
   assert.equal(validDate('2027-02-30'),false);
   assert.equal(normalize({startDate:'2027-03-10',endDate:'2027-03-01'}).endDate,'');
 });
+
+test('both dates are required for any reminder',()=>{
+  const missing=normalize({...plan,startDate:'',endDate:''});
+  assert.equal(missing.enabled,false);
+  assert.equal(nextReminder(missing,local(3,1)),null);
+  assert.equal(dueReminders(missing,local(3,1,9,15,1),local(3,1,9,14,59)).length,0);
+});
+test('calendar alert is at the delayed event start',()=>{
+  const ics=calendarFile(plan,local(2,20));
+  assert.match(ics,/DTSTART:20270301T091500/);
+  assert.match(ics,/TRIGGER;RELATED=START:PT0S/);
+  assert.doesNotMatch(ics,/TRIGGER:-/);
+});

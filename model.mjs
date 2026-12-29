@@ -2,7 +2,7 @@ export const SLOTS = Array.from({length:8}, (_,i) => 540 + i*90);
 export const MAX_DELAY = 1440;
 export const DAYS = ['SU','MO','TU','WE','TH','FR','SA'];
 export const allDays = () => [0,1,2,3,4,5,6];
-export const defaults = () => ({selected:[], delay:15, enabled:false, startDate:'', endDate:'', weekdays:{}});
+export const defaults = () => ({selected:[], delay:15, enabled:false, soundEnabled:false, startDate:'', endDate:'', weekdays:{}});
 export function validDate(s) {
   if (typeof s !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return false;
   const d = new Date(s+'T12:00:00Z');
@@ -15,6 +15,9 @@ export function shiftDate(s, n) {
 }
 export const weekday = s => new Date(s+'T12:00:00Z').getUTCDay();
 export const localKey = d => d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+export function hasDateRange(v) {
+  return validDate(v.startDate) && validDate(v.endDate) && v.endDate >= v.startDate;
+}
 export function normalize(v) {
   if (!v || typeof v !== 'object') return defaults();
   const selected = SLOTS.filter(s => Array.isArray(v.selected) && v.selected.includes(s));
@@ -26,14 +29,14 @@ export function normalize(v) {
     weekdays[s] = Array.isArray(days) ? allDays().filter(d => days.includes(d)) : allDays();
   }
   return {selected, delay:Number.isInteger(v.delay) && v.delay >= 0 && v.delay <= MAX_DELAY ? v.delay : 15,
-    enabled:v.enabled === true, startDate, endDate, weekdays};
+    enabled:v.enabled === true && hasDateRange({startDate,endDate}), soundEnabled:v.soundEnabled === true, startDate, endDate, weekdays};
 }
 export function formatTime(m) {
   return String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
 }
 export function sourceAllowed(settings, slot, date) {
-  return (!settings.startDate || date >= settings.startDate) &&
-    (!settings.endDate || date <= settings.endDate) &&
+  return hasDateRange(settings) && date >= settings.startDate &&
+    date <= settings.endDate &&
     (settings.weekdays?.[slot] ?? allDays()).includes(weekday(date));
 }
 export function dateAtKey(key, minutes) {
@@ -41,6 +44,7 @@ export function dateAtKey(key, minutes) {
   return new Date(y,m-1,d,Math.floor(minutes/60),minutes%60,0,0);
 }
 export function nextForSlot(settings, slot, now = new Date()) {
+  if (!hasDateRange(settings)) return null;
   let key = shiftDate(localKey(now),-1);
   if (settings.startDate && key < settings.startDate) key = settings.startDate;
   for (let i=0;i<10;i++, key=shiftDate(key,1)) {
@@ -80,7 +84,7 @@ export function calendarFile(settings, now = new Date()) {
     if (settings.endDate) rule+=';UNTIL='+shiftDate(settings.endDate,shift).replaceAll('-','')+'T235959';
     lines.push('BEGIN:VEVENT','UID:'+globalThis.crypto.randomUUID()+'@easy-check.local','DTSTAMP:'+utc,
       'DTSTART:'+stamp(next.at),'DTEND:'+stamp(new Date(+next.at+60000)),rule,
-      'SUMMARY:Easy Check reminder ('+formatTime(slot)+' slot)','BEGIN:VALARM','TRIGGER:PT0S',
+      'SUMMARY:Easy Check reminder ('+formatTime(slot)+' slot)','BEGIN:VALARM','TRIGGER;RELATED=START:PT0S',
       'ACTION:DISPLAY','DESCRIPTION:Easy Check reminder','END:VALARM','END:VEVENT');
   }
   return [...lines,'END:VCALENDAR',''].join('\r\n');

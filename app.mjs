@@ -1,9 +1,9 @@
-import { SLOTS, MAX_DELAY, allDays, defaults, normalize, formatTime, nextReminder, nextForSlot, dueReminders, calendarFile, validDate } from './model.mjs';
+import { SLOTS, MAX_DELAY, allDays, defaults, normalize, formatTime, nextReminder, nextForSlot, dueReminders, calendarFile, validDate, hasDateRange } from './model.mjs';
 const $ = id => document.getElementById(id);
 const KEY = 'daymark.settings.v1';
 let settings=defaults();
 try { settings=normalize(JSON.parse(localStorage.getItem(KEY))); } catch {}
-let lastCheck=new Date(), registration=null, toastTimer;
+let lastCheck=new Date(), registration=null, toastTimer, audioContext=null;
 const dayNames=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 function toast(message) {
   $('toast').textContent=message; $('toast').hidden=false;
@@ -43,6 +43,8 @@ for (const slot of SLOTS) {
 }
 function render() {
   $('enabled').checked=settings.enabled;
+  $('enabled').disabled=!hasDateRange(settings);
+  $('sound').checked=settings.soundEnabled;
   $('status').textContent=settings.enabled?'Enabled':'Paused';
   $('status').classList.toggle('active',settings.enabled);
   $('count').textContent=settings.selected.length+' selected';
@@ -56,7 +58,7 @@ function render() {
   const next=nextReminder(settings);
   $('next-time').textContent=next ? new Intl.DateTimeFormat(undefined,{hour:'numeric',minute:'2-digit'}).format(next.at) : '—';
   $('next-detail').textContent=next ? new Intl.DateTimeFormat(undefined,{weekday:'short',month:'short',day:'numeric'}).format(next.at)+' · '+formatTime(next.slot)+' block' :
-    settings.enabled?'No upcoming reminders in this schedule.':'Schedule paused.';
+    !hasDateRange(settings)?'Choose a start and end date.':settings.enabled?'No upcoming reminders in this schedule.':'Schedule paused.';
   $('export').disabled=!settings.selected.some(s=>nextForSlot(settings,s));
 }
 $('enabled').addEventListener('change',e=>{settings.enabled=e.target.checked;save();});
@@ -75,11 +77,45 @@ for (const id of ['start-date','end-date']) {
     if (field.value && other && (key==='startDate'?field.value>other:field.value<other)) {
       field.value=settings[key]; toast('The end date must be on or after the start date.'); return;
     }
-    settings[key]=field.value; save();
+    settings[key]=field.value;
+    if (!hasDateRange(settings)) settings.enabled=false;
+    save();
   });
 }
 $('all').addEventListener('click',()=>{settings.selected=[...SLOTS]; for(const s of SLOTS) settings.weekdays[s] ??= allDays();save();});
 $('none').addEventListener('click',()=>{settings.selected=[];settings.weekdays={};save();});
+function soundStatus() {
+  $('sound-status').hidden=!settings.soundEnabled || audioContext?.state==='running';
+  $('sound-status').textContent='Tap the page to activate sound on this visit.';
+}
+function activateSound() {
+  if (!settings.soundEnabled) return;
+  try {
+    const Context=window.AudioContext || window.webkitAudioContext;
+    if (!Context) { $('sound-status').hidden=false; $('sound-status').textContent='Sound is unavailable in this browser.'; return; }
+    audioContext ??= new Context();
+    if (audioContext.state!=='running') void audioContext.resume().then(soundStatus).catch(soundStatus);
+    soundStatus();
+  } catch { soundStatus(); }
+}
+function playBeep() {
+  if (!settings.soundEnabled || audioContext?.state!=='running') return false;
+  try {
+    const t=audioContext.currentTime, oscillator=audioContext.createOscillator(), gain=audioContext.createGain();
+    oscillator.type='sine'; oscillator.frequency.value=660;
+    gain.gain.setValueAtTime(0,t); gain.gain.linearRampToValueAtTime(0.12,t+0.02);
+    gain.gain.linearRampToValueAtTime(0,t+0.18);
+    oscillator.connect(gain); gain.connect(audioContext.destination);
+    oscillator.onended=()=>{oscillator.disconnect();gain.disconnect();};
+    oscillator.start(t); oscillator.stop(t+0.19); return true;
+  } catch {return false;}
+}
+$('sound').addEventListener('change',e=>{
+  settings.soundEnabled=e.target.checked; save();
+  if (settings.soundEnabled) activateSound(); else soundStatus();
+});
+document.addEventListener('pointerdown',activateSound);
+document.addEventListener('keydown',activateSound);
 function updatePermission() {
   const supported='Notification' in window && window.isSecureContext;
   $('permission').disabled=!supported || Notification.permission==='denied' || Notification.permission==='granted';
@@ -89,20 +125,17 @@ function updatePermission() {
     'Notifications are blocked in device settings.':'On iPhone, open the installed Home Screen app first.';
 }
 $('permission').addEventListener('click',async()=>{try {await Notification.requestPermission();} catch {toast('Permission unavailable.');}updatePermission();});
-async function alertUser(title,body) {
+async function alertUser(title,body,beeped=false) {
   toast(body);
   if ('Notification' in window && Notification.permission==='granted') {
     try {
-      if (registration) await registration.showNotification(title,{body,icon:'./icons/icon-192.png',tag:'easy-check-reminder'});
+      if (registration) await registration.showNotification(title,{body,icon:'./icons/icon-192.png',tag:'easy-check-reminder',silent:beeped});
       else new Notification(title,{body});
       return true;
     } catch {return false;}
   }
   return false;
 }
-$('test').addEventListener('click',async()=>{
-  if (!await alertUser('Easy Check test','Your test reminder is here.')) $('delivery-status').textContent='In-app test shown. System alerts require permission and device support.';
-});
 function download(content,type,name) {
   const url=URL.createObjectURL(new Blob([content],{type}));
   const a=document.createElement('a');a.href=url;a.download=name;
@@ -123,9 +156,12 @@ $('email-plan').addEventListener('submit',e=>{
 });
 setInterval(()=>{
   const now=new Date();
-  for (const item of dueReminders(settings,now,lastCheck)) void alertUser('Easy Check reminder','Time for your '+formatTime(item.slot)+' block reminder.');
+  for (const item of dueReminders(settings,now,lastCheck)) {
+    const beeped=playBeep();
+    void alertUser('Easy Check reminder','Time for your '+formatTime(item.slot)+' block reminder.',beeped);
+  }
   lastCheck=now;render();
 },1000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden) updatePermission();});
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').then(r=>{registration=r;}).catch(()=>{});
-render();updatePermission();
+render();updatePermission();soundStatus();

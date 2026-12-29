@@ -1,15 +1,15 @@
 # Easy Check
 
-A mobile-first, installable daily reminder planner. Select any of eight consecutive 90-minute blocks from 09:00 to 21:00, with independent repeat weekdays per block and an optional inclusive date range. A single delay of 0–1,440 minutes applies to every selected block. Delays can cross midnight. The default is 15 minutes. Settings are saved in the current browser on this device. Each selected block defaults to all weekdays. Dates apply to the block start, so a long delay can deliver after the end date.
+A mobile-first, installable daily reminder planner. Select any of eight consecutive 90-minute blocks from 09:00 to 21:00, with independent repeat weekdays per block and a required inclusive date range. A single delay of 0–1,440 minutes applies to every selected block. Delays can cross midnight. The default is 15 minutes. Settings are saved in the current browser on this device. Each selected block defaults to all weekdays. Dates apply to the block start, so a long delay can deliver after the end date.
 
 ## Use
 
-1. Select time blocks and enter the delay.
-2. Switch **Daily reminders** on. The next reminder appears at the top.
-3. Use **Enable notifications** and **Test alert** to try a system notification where supported.
+1. Choose both dates, select time blocks and enter the delay.
+2. Switch **Reminders enabled** on. The next reminder appears at the top.
+3. Use **Enable notifications** for system alerts where supported. Turn on **Play a beep** for a short sound while the page is running. After reopening, tap the page to activate browser audio if needed.
 4. For alerts while the app is closed, use **Export to calendar** and import the resulting .ics file into a calendar that supports recurring events and alerts.
 
-The calendar export includes selected blocks even when the planner is paused. Calendar events are independent of Easy Check after import. Pausing or editing Easy Check does not pause or edit those events. Delete the old recurring events before importing a replacement. Calendar alerts depend on calendar permissions and settings. Using both calendar alerts and open-app alerts can produce duplicates.
+The calendar export includes selected blocks even when the planner is paused. Calendar events are independent of Easy Check after import. Pausing or editing Easy Check does not pause or edit those events. Delete the old recurring events before importing a replacement. The exported alarm is at the event start (the block start plus the delay). Calendar apps can add their own default alerts, which must be removed in the calendar app. Using both calendar alerts and open-app alerts can produce duplicates.
 
 ## iPhone installation and limitations
 
@@ -67,3 +67,5 @@ The Pages site prepares a JSON schedule including the selected weekdays and date
 
 The schedule uses the browser's time zone. Delivery is best effort and may be missed if the worker is offline at the scheduled minute. Check provider delivery logs and test with a future time. Email addresses in downloaded files are personal data; do not commit these files to the public repository.
 
+
+Existing plans without both dates are paused until a start and end date are selected. The beep requires a running page and browser audio activation. It may stop when the device locks or the browser suspends the page.
