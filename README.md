@@ -1,4 +1,4 @@
-# Daymark
+# Easy Check
 
 A mobile-first, installable daily reminder planner. Select any of eight consecutive 90-minute blocks from 09:00 to 21:00. A single delay of 0–1,440 minutes applies to every selected block. Delays can cross midnight. The default is 15 minutes. Settings are saved in the current browser on this device, and the schedule repeats daily.
 
@@ -9,11 +9,11 @@ A mobile-first, installable daily reminder planner. Select any of eight consecut
 3. Use **Enable notifications** and **Test alert** to try a system notification where supported.
 4. For alerts while the app is closed, use **Export to calendar** and import the resulting .ics file into a calendar that supports recurring events and alerts.
 
-The calendar export includes selected blocks even when the planner is paused. Calendar events are independent of Daymark after import. Pausing or editing Daymark does not pause or edit those events. Delete the old recurring events before importing a replacement. Calendar alerts depend on calendar permissions and settings. Using both calendar alerts and open-app alerts can produce duplicates.
+The calendar export includes selected blocks even when the planner is paused. Calendar events are independent of Easy Check after import. Pausing or editing Easy Check does not pause or edit those events. Delete the old recurring events before importing a replacement. Calendar alerts depend on calendar permissions and settings. Using both calendar alerts and open-app alerts can produce duplicates.
 
 ## iPhone installation and limitations
 
-Host the app on HTTPS, open its URL in Safari, tap **Share → Add to Home Screen**, and open Daymark from the new icon. On iOS 16.4 or later, Home Screen web apps can request Web Push notification permission following a user action. See [WebKit's explanation](https://webkit.org/blog/13878/web-push-for-web-apps-on-ios-and-ipados/).
+Host the app on HTTPS, open its URL in Safari, tap **Share → Add to Home Screen**, and open Easy Check from the new icon. On iOS 16.4 or later, Home Screen web apps can request Web Push notification permission following a user action. See [WebKit's explanation](https://webkit.org/blog/13878/web-push-for-web-apps-on-ios-and-ipados/).
 
 This project has no push backend. Its JavaScript timer runs only while the page is executing. iOS can suspend the app when it is backgrounded or locked, and a service worker cannot reliably wake itself at a scheduled time. Permission alone does not enable closed-app delivery. For closed-app reminders, import the recurring calendar events or add a separately hosted push scheduling backend in a future version. Even push and calendar delivery can be affected by device settings and connectivity.
 
