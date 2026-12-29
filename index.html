@@ -6,17 +6,17 @@
   <meta name="theme-color" content="#102f32">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="apple-mobile-web-app-title" content="Daymark">
+  <meta name="apple-mobile-web-app-title" content="Easy Check">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="apple-touch-icon" href="./icons/icon-192.png">
   <link rel="icon" href="./icons/icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./style.css">
-  <title>Daymark · Daily reminders</title>
+  <title>Easy Check · Daily reminders</title>
 </head>
 <body>
   <header class="topbar">
     <div class="nav wrap">
-      <div class="brand"><img src="./icons/icon.svg" alt="" width="38" height="38"><span>Daymark</span></div>
+      <div class="brand"><img src="./icons/icon.svg" alt="" width="38" height="38"><span>Easy Check</span></div>
       <span class="local"><span class="local-dot"></span> Daily planner</span>
     </div>
   </header>
@@ -59,17 +59,17 @@
     <section class="panel support" aria-labelledby="delivery-title">
       <div class="eyebrow">03 / DELIVERY</div>
       <h2 id="delivery-title">Get your reminders</h2>
-      <p>Daymark can alert you while it is open. Browsers may suspend it in the background. For reminders when it is closed, export a recurring calendar schedule.</p>
+      <p>Easy Check can alert you while it is open. Browsers may suspend it in the background. For reminders when it is closed, export a recurring calendar schedule.</p>
       <div class="delivery-actions">
         <button id="permission" class="primary">Enable notifications</button>
         <button id="test" class="secondary">Test alert</button>
         <button id="export" class="secondary">Export to calendar</button>
       </div>
       <p id="delivery-status" class="hint" role="status" aria-live="polite"></p>
-      <details><summary>Install on iPhone</summary><p>Open this site in Safari over HTTPS. Tap Share, then Add to Home Screen. Open Daymark from its icon. On iOS 16.4 or later, installed web apps can request notification permission. Closed-app push requires a server, which this version does not include.</p></details>
-      <details><summary>Using calendar reminders</summary><p>Export creates daily recurring events with an alert at each selected reminder time, even if Daymark is closed. Open the downloaded .ics file in your calendar and confirm the import. Changes and pauses here do not update imported events. Delete the old recurring events before importing a replacement. Calendar alert delivery depends on your calendar settings.</p></details>
+      <details><summary>Install on iPhone</summary><p>Open this site in Safari over HTTPS. Tap Share, then Add to Home Screen. Open Easy Check from its icon. On iOS 16.4 or later, installed web apps can request notification permission. Closed-app push requires a server, which this version does not include.</p></details>
+      <details><summary>Using calendar reminders</summary><p>Export creates daily recurring events with an alert at each selected reminder time, even if Easy Check is closed. Open the downloaded .ics file in your calendar and confirm the import. Changes and pauses here do not update imported events. Delete the old recurring events before importing a replacement. Calendar alert delivery depends on your calendar settings.</p></details>
     </section>
-    <footer>Daymark <span>·</span> A little structure for every day</footer>
+    <footer>Easy Check <span>·</span> A little structure for every day</footer>
   </main>
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
   <script type="module" src="./app.mjs"></script>
