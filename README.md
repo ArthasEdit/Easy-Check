@@ -1,0 +1,53 @@
+# Daymark
+
+A mobile-first, installable daily reminder planner. Select any of eight consecutive 90-minute blocks from 09:00 to 21:00. A single delay of 0–1,440 minutes applies to every selected block. Delays can cross midnight. The default is 15 minutes. Settings are saved in the current browser on this device, and the schedule repeats daily.
+
+## Use
+
+1. Select time blocks and enter the delay.
+2. Switch **Daily reminders** on. The next reminder appears at the top.
+3. Use **Enable notifications** and **Test alert** to try a system notification where supported.
+4. For alerts while the app is closed, use **Export to calendar** and import the resulting .ics file into a calendar that supports recurring events and alerts.
+
+The calendar export includes selected blocks even when the planner is paused. Calendar events are independent of Daymark after import. Pausing or editing Daymark does not pause or edit those events. Delete the old recurring events before importing a replacement. Calendar alerts depend on calendar permissions and settings. Using both calendar alerts and open-app alerts can produce duplicates.
+
+## iPhone installation and limitations
+
+Host the app on HTTPS, open its URL in Safari, tap **Share → Add to Home Screen**, and open Daymark from the new icon. On iOS 16.4 or later, Home Screen web apps can request Web Push notification permission following a user action. See [WebKit's explanation](https://webkit.org/blog/13878/web-push-for-web-apps-on-ios-and-ipados/).
+
+This project has no push backend. Its JavaScript timer runs only while the page is executing. iOS can suspend the app when it is backgrounded or locked, and a service worker cannot reliably wake itself at a scheduled time. Permission alone does not enable closed-app delivery. For closed-app reminders, import the recurring calendar events or add a separately hosted push scheduling backend in a future version. Even push and calendar delivery can be affected by device settings and connectivity.
+
+To import on iPhone, open the downloaded .ics file from Safari downloads or Files and follow the calendar import prompts if offered. If your calendar app does not import files directly, import it using a calendar's web or desktop interface and sync that calendar to the iPhone. Verify an event's alert setting after import.
+
+## Run locally
+
+Install Node.js 20 or later, then open a terminal in this folder:
+
+```sh
+node serve.mjs
+```
+
+Visit http://localhost:4173. The local server is for development. A phone cannot reach your computer's localhost; use an HTTPS deployment for installation on the phone.
+
+## Deploy
+
+This is a static site with no build step or dependencies. Upload the contents of this folder to an HTTPS static host, preserving the `icons` directory. The entry point is `index.html`. Serve `.mjs` files as JavaScript and `.webmanifest` as a manifest or JSON. Keep `sw.js` beside `index.html`.
+
+For GitHub Pages, put the contents of this folder at the root of a repository, add an empty `.nojekyll` file, and push the branch. In repository **Settings → Pages**, select **Deploy from a branch**, select the branch and **/(root)**, then save. Open the published HTTPS URL shown in Pages. See [GitHub's publishing instructions](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site). Pages sites may be public; the app stores selections locally and does not upload them.
+
+The relative URLs also support hosting under a project subdirectory. After editing the app, increment the cache version in `sw.js` so returning users receive the updated shell. The service worker caches the shell for offline use after a successful first visit.
+
+## Tests
+
+```sh
+node --test
+```
+
+Tests cover the eight blocks, validation, delay arithmetic, next-day rollover, due reminders, and calendar export. The icon PNGs are included. To regenerate them, run `node generate-icons.mjs`.
+
+## Files
+
+- `index.html`, `style.css`, `app.mjs` — interface and interactions
+- `model.mjs` — schedule and calendar calculations
+- `manifest.webmanifest`, `sw.js`, `icons/` — install and offline assets
+- `serve.mjs`, `tests/` — local development and tests
