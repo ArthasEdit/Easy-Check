@@ -43,18 +43,19 @@
         <div class="number-box"><input id="delay" type="number" min="0" max="1440" step="1" inputmode="numeric" value="15"><span>min</span></div>
       </div>
       <div class="setting-row">
-        <div><label for="sound" class="field-title">Play a beep</label><p>One short sound when a reminder is due while the app is open.</p></div>
+        <div><label for="sound" class="field-title">Play a beep</label><p>A two-second sound when a reminder is due while the app is open. Device volume still applies.</p></div>
         <label class="switch"><input id="sound" type="checkbox"><span></span></label>
       </div>
       <p id="sound-status" class="hint" role="status" hidden></p>
     </section>
-    <section class="panel settings" aria-labelledby="range-title">
+    <section id="date-range" class="panel settings" aria-labelledby="range-title" tabindex="-1">
       <div class="eyebrow">DATE RANGE</div><h2 id="range-title">Schedule dates</h2>
       <p class="sub">Choose the first and last dates for block starts.</p>
       <div class="date-fields">
-        <label>Start date<input id="start-date" type="date" required></label>
-        <label>End date<input id="end-date" type="date" required></label>
+        <label>Start date <span class="required" aria-hidden="true">*</span><input id="start-date" type="date" required aria-describedby="date-status"></label>
+        <label>End date <span class="required" aria-hidden="true">*</span><input id="end-date" type="date" required aria-describedby="date-status"></label>
       </div>
+      <p id="date-status" class="hint" role="status">* Both dates are required.</p>
     </section>
     <section class="schedule" aria-labelledby="schedule-title">
       <div class="section-heading"><div><div class="eyebrow">02 / SCHEDULE</div><h2 id="schedule-title">Time blocks</h2></div><span id="count" class="count">0 selected</span></div>
@@ -71,6 +72,8 @@
         <button id="permission" class="primary">Enable notifications</button>
         <button id="export" class="secondary">Export to calendar</button>
       </div>
+      <p id="export-help" class="hint" aria-live="polite"></p>
+      <button id="go-dates" class="text-btn" hidden>Go to required dates ↑</button>
       <p id="delivery-status" class="hint" role="status" aria-live="polite"></p>
       <details><summary>Install on iPhone</summary><p>Open this site in Safari over HTTPS. Tap Share, then Add to Home Screen. Open Easy Check from its icon. On iOS 16.4 or later, installed web apps can request notification permission. Closed-app push requires a server, which this version does not include.</p></details>
       <details><summary>Using calendar reminders</summary><p>Export creates recurring events on your selected weekdays with an alert at each selected reminder time, even if Easy Check is closed. Open the downloaded .ics file in your calendar and confirm the import. Changes and pauses here do not update imported events. Delete the old recurring events before importing a replacement. The exported alert is set for the event start. Your calendar may add its own default alert; check the imported event for extra alerts.</p></details>
@@ -93,4 +96,5 @@
   <script type="module" src="./app.mjs"></script>
 </body>
 </html>
+
 
