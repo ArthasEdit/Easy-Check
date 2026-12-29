@@ -79,7 +79,7 @@ async function alertUser(title, body) {
   toast(body);
   if ('Notification' in window && Notification.permission === 'granted') {
     try {
-      if (registration) await registration.showNotification(title, {body, icon:'./icons/icon-192.png', tag:'daymark-reminder'});
+      if (registration) await registration.showNotification(title, {body, icon:'./icons/icon-192.png', tag:'easy-check-reminder'});
       else new Notification(title, {body});
       return true;
     } catch { return false; }
@@ -87,7 +87,7 @@ async function alertUser(title, body) {
   return false;
 }
 $('test').addEventListener('click', async () => {
-  const sent = await alertUser('Daymark test', 'Your test reminder is here.');
+  const sent = await alertUser('Easy Check test', 'Your test reminder is here.');
   if (!sent) $('delivery-status').textContent = 'In-app test shown. A system notification needs permission and device support.';
 });
 $('export').addEventListener('click', () => {
@@ -95,7 +95,7 @@ $('export').addEventListener('click', () => {
   const blob = new Blob([calendarFile(settings)], {type:'text/calendar;charset=utf-8'});
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
-  a.href = url; a.download = 'daymark-daily-reminders.ics';
+  a.href = url; a.download = 'easy-check-daily-reminders.ics';
   document.body.append(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 30000);
   toast('Calendar file prepared. Open it to import your reminders.');
@@ -103,7 +103,7 @@ $('export').addEventListener('click', () => {
 function tick() {
   const now = new Date();
   for (const item of dueReminders(settings, now, lastCheck)) {
-    void alertUser('Daymark reminder', 'Time for your ' + formatTime(item.slot) + ' block reminder.');
+    void alertUser('Easy Check reminder', 'Time for your ' + formatTime(item.slot) + ' block reminder.');
   }
   lastCheck = now;
   render();
