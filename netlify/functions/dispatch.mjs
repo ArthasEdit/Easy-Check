@@ -11,11 +11,13 @@ export default async function dispatch() {
   const plans=getStore({name:'easy-check-plans',consistency:'strong'});
   const claims=getStore({name:'easy-check-deliveries',consistency:'strong'});
   const now=new Date();
-  for await (const page of plans.list({prefix:'plans/',paginate:true})) {
-    for (const {key} of page.blobs) {
+  const {blobs}=await plans.list({prefix:'plans/'});
+  let checked=0, sent=0, failed=0;
+  for (const {key} of blobs) {
+      checked++;
       const record=await plans.get(key,{type:'json'});
       if (!record) continue;
-      for (const due of duePushes(record.plan,now,record.updatedAt)) {
+      for (const due of duePushes(record.plan,now,record.updatedAt,10)) {
         const claim=key+'/'+due.sourceDate+'/'+due.slot;
         const {modified}=await claims.set(claim,'claimed',{onlyIfNew:true});
         if (!modified) continue;
@@ -26,17 +28,19 @@ export default async function dispatch() {
         try {
           await webpush.sendNotification(record.subscription,JSON.stringify({
             title:'Easy Check reminder',body:'Time for your '+formatTime(due.slot)+' block reminder.'
-          }),{TTL:300,timeout:10000});
+          }),{TTL:3600,timeout:15000});
+          sent++;
         } catch (error) {
           await claims.delete(claim);
           if (error.statusCode===404 || error.statusCode===410) {
             const current=await plans.get(key,{type:'json'});
             if (current?.updatedAt===record.updatedAt) await plans.delete(key);
           }
+          failed++;
           console.error('Push delivery failed',error.statusCode || 'network error');
         }
       }
-    }
   }
+  console.log('Dispatch summary',JSON.stringify({checked,sent,failed,dueWindowMinutes:10}));
   return new Response('Done');
 }
