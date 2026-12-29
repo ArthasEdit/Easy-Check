@@ -24,12 +24,13 @@ for (const slot of SLOTS) {
   const sub=document.createElement('small'); text.append(title,sub); label.append(input,text); card.append(label);
   const group=document.createElement('fieldset'); group.className='weekdays';
   const legend=document.createElement('legend'); legend.textContent='Repeat on'; group.append(legend);
+  const options=document.createElement('div'); options.className='weekday-options'; group.append(options);
   const dayInputs=[];
   for (const day of [1,2,3,4,5,6,0]) {
     const lab=document.createElement('label'); const check=document.createElement('input');
     check.type='checkbox'; check.setAttribute('aria-label',formatTime(slot)+' '+dayNames[day]);
     const name=document.createElement('span'); name.textContent=dayNames[day];
-    lab.append(check,name); group.append(lab); dayInputs.push({day,check});
+    lab.append(check,name); options.append(lab); dayInputs.push({day,check});
     check.addEventListener('change',() => {
       settings.weekdays[slot]=dayInputs.filter(d=>d.check.checked).map(d=>d.day); save();
     });
@@ -59,8 +60,23 @@ function render() {
   $('next-time').textContent=next ? new Intl.DateTimeFormat(undefined,{hour:'numeric',minute:'2-digit'}).format(next.at) : '—';
   $('next-detail').textContent=next ? new Intl.DateTimeFormat(undefined,{weekday:'short',month:'short',day:'numeric'}).format(next.at)+' · '+formatTime(next.slot)+' block' :
     !hasDateRange(settings)?'Choose a start and end date.':settings.enabled?'No upcoming reminders in this schedule.':'Schedule paused.';
-  $('export').disabled=!settings.selected.some(s=>nextForSlot(settings,s));
+  const datesReady=hasDateRange(settings);
+  const missing=[!settings.startDate?'start date':null,!settings.endDate?'end date':null].filter(Boolean);
+  $('date-status').textContent=datesReady?'Date range set.':missing.length?'* Required: '+missing.join(' and ')+'.':'End date must be on or after the start date.';
+  $('date-status').classList.toggle('needs-date',!datesReady);
+  $('start-date').setAttribute('aria-invalid',String(!settings.startDate));
+  $('end-date').setAttribute('aria-invalid',String(!settings.endDate || (datesReady===false && !!settings.startDate)));
+  const canExport=datesReady && settings.selected.some(s=>nextForSlot(settings,s));
+  $('export').disabled=!canExport;
+  $('go-dates').hidden=datesReady;
+  $('export-help').textContent=!datesReady?'To export, set '+(missing.length?'your '+missing.join(' and '):'a valid date range')+' first.':
+    canExport?'':'Select a time block and at least one repeat day within the date range with an upcoming reminder.';
+  $('export-help').hidden=canExport;
 }
+$('go-dates').addEventListener('click',()=>{
+  $('date-range').scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
+  (!settings.startDate?$('start-date'):$('end-date')).focus({preventScroll:true});
+});
 $('enabled').addEventListener('change',e=>{settings.enabled=e.target.checked;save();});
 $('delay').value=settings.delay;
 $('delay').addEventListener('input',e=>{
@@ -101,18 +117,25 @@ function activateSound() {
 function playBeep() {
   if (!settings.soundEnabled || audioContext?.state!=='running') return false;
   try {
+    if ('audioSession' in navigator) { try { navigator.audioSession.type='playback'; } catch {} }
     const t=audioContext.currentTime, oscillator=audioContext.createOscillator(), gain=audioContext.createGain();
-    oscillator.type='sine'; oscillator.frequency.value=660;
-    gain.gain.setValueAtTime(0,t); gain.gain.linearRampToValueAtTime(0.12,t+0.02);
-    gain.gain.linearRampToValueAtTime(0,t+0.18);
+    oscillator.type='sine'; oscillator.frequency.value=740;
+    gain.gain.setValueAtTime(0,t); gain.gain.linearRampToValueAtTime(0.85,t+0.04);
+    gain.gain.setValueAtTime(0.85,t+1.94); gain.gain.linearRampToValueAtTime(0,t+2);
     oscillator.connect(gain); gain.connect(audioContext.destination);
-    oscillator.onended=()=>{oscillator.disconnect();gain.disconnect();};
-    oscillator.start(t); oscillator.stop(t+0.19); return true;
+    oscillator.onended=()=>{
+      oscillator.disconnect();gain.disconnect();
+      if ('audioSession' in navigator) { try { navigator.audioSession.type='auto'; } catch {} }
+    };
+    oscillator.start(t); oscillator.stop(t+2); return true;
   } catch {return false;}
 }
 $('sound').addEventListener('change',e=>{
   settings.soundEnabled=e.target.checked; save();
-  if (settings.soundEnabled) activateSound(); else soundStatus();
+  if (settings.soundEnabled) activateSound(); else {
+    if ('audioSession' in navigator) { try { navigator.audioSession.type='auto'; } catch {} }
+    soundStatus();
+  }
 });
 document.addEventListener('pointerdown',activateSound);
 document.addEventListener('keydown',activateSound);
@@ -165,3 +188,4 @@ setInterval(()=>{
 document.addEventListener('visibilitychange',()=>{if(!document.hidden) updatePermission();});
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').then(r=>{registration=r;}).catch(()=>{});
 render();updatePermission();soundStatus();
+
