@@ -6,7 +6,7 @@ function newToken() {
   return Array.from(crypto.getRandomValues(new Uint8Array(32)),n=>n.toString(16).padStart(2,'0')).join('');
 }
 export function setupPush(getSettings) {
-  const button=document.getElementById('permission'), stop=document.getElementById('stop-push');
+  const button=document.getElementById('permission'), stop=document.getElementById('stop-push'), test=document.getElementById('test-push');
   const status=document.getElementById('delivery-status');
   let registration=null, subscription=null, publicKey=null, token=null, queue=Promise.resolve(), busy=false;
   const message=s=>{status.textContent=s;};
@@ -14,6 +14,7 @@ export function setupPush(getSettings) {
     button.disabled=busy || !publicKey || !!subscription;
     button.textContent=subscription?'Push connected':'Enable push notifications';
     stop.hidden=!subscription; stop.disabled=busy;
+    test.hidden=!subscription; test.disabled=busy;
   }
   async function request(method,body) {
     const r=await fetch(endpoint,{method,headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
@@ -48,6 +49,20 @@ export function setupPush(getSettings) {
       await sync();
     } catch { message('Push could not be enabled. On iPhone, open the Home Screen app and allow notifications.'); }
     finally { busy=false;controls(); }
+  });
+  test.addEventListener('click',async()=>{
+    if (!subscription || !token) return;
+    busy=true;controls();message('Sending a test notification…');
+    try {
+      await queue;
+      const r=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({action:'test',token})});
+      const data=await r.json().catch(()=>({}));
+      if (!r.ok) throw new Error(data.error || 'The test push could not be sent.');
+      message('Test push sent. Check your notification bar. If Easy Check is open, close it completely and try again.');
+    } catch (error) {
+      message(error.message || 'Test push failed. Reconnect to the server and try again.');
+    } finally { busy=false;controls(); }
   });
   stop.addEventListener('click',async()=>{
     busy=true;controls();
