@@ -14,7 +14,7 @@ export function setupPush(getSettings) {
     button.disabled=busy || !publicKey || !!subscription;
     button.textContent=subscription?'Push connected':'Enable push notifications';
     stop.hidden=!subscription; stop.disabled=busy;
-    test.hidden=!subscription; test.disabled=busy;
+    test.hidden=false; test.disabled=busy || !subscription || !token;
   }
   async function request(method,body) {
     const r=await fetch(endpoint,{method,headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
