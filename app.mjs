@@ -1,8 +1,10 @@
+import { setupPush } from './push-client.mjs';
 import { SLOTS, MAX_DELAY, allDays, defaults, normalize, formatTime, nextReminder, nextForSlot, dueReminders, calendarFile, validDate, hasDateRange } from './model.mjs';
 const $ = id => document.getElementById(id);
 const KEY = 'daymark.settings.v1';
 let settings=defaults();
 try { settings=normalize(JSON.parse(localStorage.getItem(KEY))); } catch {}
+let pushClient=null;
 let lastCheck=new Date(), registration=null, toastTimer, audioContext=null;
 const dayNames=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 function toast(message) {
@@ -12,7 +14,7 @@ function toast(message) {
 function save() {
   try { localStorage.setItem(KEY,JSON.stringify(settings)); $('save-note').textContent='Settings saved on this device.'; }
   catch { $('save-note').textContent='Could not save settings on this device.'; }
-  lastCheck=new Date(); render();
+  lastCheck=new Date(); render(); void pushClient?.sync();
 }
 const cards = new Map();
 for (const slot of SLOTS) {
@@ -141,25 +143,9 @@ $('sound').addEventListener('change',e=>{
 });
 document.addEventListener('pointerdown',activateSound);
 document.addEventListener('keydown',activateSound);
-function updatePermission() {
-  const supported='Notification' in window && window.isSecureContext;
-  $('permission').disabled=!supported || Notification.permission==='denied' || Notification.permission==='granted';
-  $('permission').textContent=supported && Notification.permission==='granted'?'Notifications enabled':'Enable notifications';
-  $('delivery-status').textContent=!supported?'System notifications unavailable here.':Notification.permission==='granted'?
-    'Permission granted. Background delivery still requires a push server.':Notification.permission==='denied'?
-    'Notifications are blocked in device settings.':'On iPhone, open the installed Home Screen app first.';
-}
-$('permission').addEventListener('click',async()=>{try {await Notification.requestPermission();} catch {toast('Permission unavailable.');}updatePermission();});
-async function alertUser(title,body,beeped=false) {
+async function alertUser(title,body) {
   toast(body);
-  if ('Notification' in window && Notification.permission==='granted') {
-    try {
-      if (registration) await registration.showNotification(title,{body,icon:'./icons/icon-192.png',tag:'easy-check-reminder',silent:beeped});
-      else new Notification(title,{body});
-      return true;
-    } catch {return false;}
-  }
-  return false;
+  // The server sends system push notifications when this device is connected.
 }
 function download(content,type,name) {
   const url=URL.createObjectURL(new Blob([content],{type}));
@@ -170,15 +156,6 @@ $('export').addEventListener('click',()=>{
   download(calendarFile(settings),'text/calendar;charset=utf-8','easy-check-reminders.ics');
   toast('Calendar file prepared. Open it to import your reminders.');
 });
-$('email-plan').addEventListener('submit',e=>{
-  e.preventDefault();
-  if (!settings.enabled || !settings.selected.some(s=>(settings.weekdays[s] ?? allDays()).length)) {
-    $('email-status').textContent='Enable reminders and select blocks and repeat days first.';return;
-  }
-  download(JSON.stringify({...settings,email:$('email-address').value.trim(),timeZone:Intl.DateTimeFormat().resolvedOptions().timeZone},null,2),
-    'application/json','email-schedule.json');
-  $('email-status').textContent='Schedule downloaded. Email starts only when the separate worker is configured and running.';
-});
 setInterval(()=>{
   const now=new Date();
   for (const item of dueReminders(settings,now,lastCheck)) {
@@ -187,7 +164,6 @@ setInterval(()=>{
   }
   lastCheck=now;render();
 },1000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden) updatePermission();});
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').then(r=>{registration=r;}).catch(()=>{});
-render();updatePermission();soundStatus();
+pushClient=setupPush(()=>settings);
+render();soundStatus();
 

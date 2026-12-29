@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { normalize, nextReminder, dueReminders, calendarFile, validDate } from '../model.mjs';
-import { emailDue } from '../email-worker.mjs';
+import { duePushes, validPlan } from '../push-model.mjs';
 const plan=normalize({selected:[540,630],delay:15,enabled:true,startDate:'2027-03-01',endDate:'2027-07-31',
   weekdays:{540:[1,3],630:[2,4]}});
 const local=(month,day,h=0,m=0,s=0)=>new Date(2027,month-1,day,h,m,s);
@@ -25,11 +25,11 @@ test('overnight delay uses source weekday and shifts calendar rule',()=>{
   assert.match(calendarFile(p,local(3,1,12)),/BYDAY=TU;UNTIL=20270302T235959/);
   assert.equal(dueReminders(p,local(3,2,1,30,1),local(3,2,1,29,59)).length,1);
 });
-test('email follows weekday, range and timezone',()=>{
-  const p={...plan,timeZone:'Asia/Seoul'};
-  assert.equal(emailDue(p,new Date('2027-03-01T00:15:00Z')).length,1);
-  assert.equal(emailDue(p,new Date('2027-03-02T00:15:00Z')).length,0);
-  assert.equal(emailDue(p,new Date('2027-08-02T00:15:00Z')).length,0);
+test('push follows weekday, range and timezone',()=>{
+  const p=validPlan(plan,'Asia/Seoul');
+  assert.equal(duePushes(p,new Date('2027-03-01T00:15:00Z'),0).length,1);
+  assert.equal(duePushes(p,new Date('2027-03-02T00:15:00Z'),0).length,0);
+  assert.equal(duePushes(p,new Date('2027-08-02T00:15:00Z'),0).length,0);
 });
 test('legacy settings and invalid dates',()=>{
   assert.equal(normalize({selected:[540],delay:15,enabled:true}).weekdays[540].length,7);
@@ -49,3 +49,4 @@ test('calendar alert is at the delayed event start',()=>{
   assert.match(ics,/TRIGGER;RELATED=START:PT0S/);
   assert.doesNotMatch(ics,/TRIGGER:-/);
 });
+

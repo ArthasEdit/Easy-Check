@@ -67,28 +67,17 @@
     <section class="panel support" aria-labelledby="delivery-title">
       <div class="eyebrow">03 / DELIVERY</div>
       <h2 id="delivery-title">Get your reminders</h2>
-      <p>Easy Check can alert you while it is open. Browsers may suspend it in the background. For reminders when it is closed, export a recurring calendar schedule.</p>
+      <p>Enable push on this device to receive scheduled notifications when Easy Check is closed. On iPhone, install it to your Home Screen first.</p>
       <div class="delivery-actions">
-        <button id="permission" class="primary">Enable notifications</button>
+        <button id="permission" class="primary">Enable push notifications</button>
+        <button id="stop-push" class="secondary" hidden>Disconnect push</button>
         <button id="export" class="secondary">Export to calendar</button>
       </div>
       <p id="export-help" class="hint" aria-live="polite"></p>
       <button id="go-dates" class="text-btn" hidden>Go to required dates ↑</button>
       <p id="delivery-status" class="hint" role="status" aria-live="polite"></p>
-      <details><summary>Install on iPhone</summary><p>Open this site in Safari over HTTPS. Tap Share, then Add to Home Screen. Open Easy Check from its icon. On iOS 16.4 or later, installed web apps can request notification permission. Closed-app push requires a server, which this version does not include.</p></details>
+      <details><summary>Install on iPhone</summary><p>Open this site in Safari over HTTPS. Tap Share, then Add to Home Screen. Open Easy Check from its icon and enable push notifications. iOS 16.4 or later is required. Allow notifications when prompted.</p></details>
       <details><summary>Using calendar reminders</summary><p>Export creates recurring events on your selected weekdays with an alert at each selected reminder time, even if Easy Check is closed. Open the downloaded .ics file in your calendar and confirm the import. Changes and pauses here do not update imported events. Delete the old recurring events before importing a replacement. The exported alert is set for the event start. Your calendar may add its own default alert; check the imported event for extra alerts.</p></details>
-    </section>
-    <section class="panel support" aria-labelledby="email-title">
-      <div class="eyebrow">04 / EMAIL</div>
-      <h2 id="email-title">Email reminders</h2>
-      <p>Prepare your selected schedule for an optional email sender. GitHub Pages cannot send scheduled email on its own.</p>
-      <form id="email-plan">
-        <label for="email-address" class="field-title">Recipient email</label>
-        <input id="email-address" class="email-input" type="email" placeholder="you@example.com" required autocomplete="email">
-        <button class="secondary" type="submit">Download email schedule</button>
-      </form>
-      <p id="email-status" class="hint" role="status">Turn on Reminders enabled and select blocks first. The downloaded file needs the email worker running on a separate computer or server.</p>
-      <details><summary>Set up or stop email delivery</summary><p>See the repository README for worker setup. To stop delivery, stop the worker or set enabled to false in its schedule file. Changes here require downloading and replacing that file on the worker.</p></details>
     </section>
     <footer>Easy Check <span>·</span> A little structure for every day</footer>
   </main>
