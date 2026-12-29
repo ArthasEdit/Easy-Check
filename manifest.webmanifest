@@ -1,6 +1,6 @@
 {
-  "name": "Daymark Daily Reminders",
-  "short_name": "Daymark",
+  "name": "Easy Check Daily Reminders",
+  "short_name": "Easy Check",
   "description": "A daily time-block reminder planner.",
   "start_url": "./",
   "scope": "./",
