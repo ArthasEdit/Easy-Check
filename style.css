@@ -74,9 +74,10 @@ footer{text-align:center;font-size:12px;color:var(--muted);margin-top:26px}foote
 .slot-card .slot{border:0;border-radius:0;background:transparent}
 .slot-card:has(.slot input:checked){background:#e2f1e5;border-color:#78a88b}
 .slot-card:has(.slot input:checked) .slot{border-bottom:1px solid #b5d6bf}
-.weekdays{border:0;min-width:0;margin:0 12px 12px;padding:8px 0 0}
+.weekdays{position:relative;border:0;min-width:0;margin:0 12px 12px;padding:12px 0 0}
 .weekdays[hidden]{display:none}
-.weekdays legend{font-size:12px;font-weight:700;color:var(--muted);padding:0}
+.weekdays legend{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;padding:0}
+.repeat-label{font-size:12px;font-weight:700;color:var(--muted);line-height:1.4}
 .weekday-options{display:flex;flex-wrap:wrap;gap:5px;padding-top:6px}
 .weekdays label{display:flex;align-items:center;gap:3px;font-size:12px;background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:5px}
 .weekdays input{width:15px;height:15px;accent-color:var(--accent);margin:0}
