@@ -38,11 +38,11 @@ export function dueReminders(settings, now, lastCheck) {
 export function calendarFile(settings, now = new Date()) {
   const stamp = d => `${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}T${String(d.getHours()).padStart(2,'0')}${String(d.getMinutes()).padStart(2,'0')}00`;
   const utc = now.toISOString().replace(/[-:]/g,'').replace(/\.\d{3}Z$/,'Z');
-  const lines = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Daymark//Daily reminders//EN','CALSCALE:GREGORIAN'];
+  const lines = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Easy Check//Daily reminders//EN','CALSCALE:GREGORIAN'];
   for (const slot of settings.selected) {
     const at = nextReminder({selected:[slot],delay:settings.delay,enabled:true},now).at;
     const end = new Date(+at + 60000);
-    lines.push('BEGIN:VEVENT',`UID:${globalThis.crypto.randomUUID()}@daymark.local`,`DTSTAMP:${utc}`,`DTSTART:${stamp(at)}`,`DTEND:${stamp(end)}`,'RRULE:FREQ=DAILY',`SUMMARY:Daymark reminder (${formatTime(slot)} slot)`,'BEGIN:VALARM','TRIGGER:PT0S','ACTION:DISPLAY','DESCRIPTION:Daymark reminder','END:VALARM','END:VEVENT');
+    lines.push('BEGIN:VEVENT',`UID:${globalThis.crypto.randomUUID()}@daymark.local`,`DTSTAMP:${utc}`,`DTSTART:${stamp(at)}`,`DTEND:${stamp(end)}`,'RRULE:FREQ=DAILY',`SUMMARY:Easy Check reminder (${formatTime(slot)} slot)`,'BEGIN:VALARM','TRIGGER:PT0S','ACTION:DISPLAY','DESCRIPTION:Easy Check reminder','END:VALARM','END:VEVENT');
   }
   return [...lines,'END:VCALENDAR',''].join('\r\n');
 }
