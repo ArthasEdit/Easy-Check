@@ -51,3 +51,18 @@ Tests cover the eight blocks, validation, delay arithmetic, next-day rollover, d
 - `model.mjs` — schedule and calendar calculations
 - `manifest.webmanifest`, `sw.js`, `icons/` — install and offline assets
 - `serve.mjs`, `tests/` — local development and tests
+
+## Removing imported calendar reminders
+
+A web app cannot remove events already imported into Apple Calendar. If you imported into a dedicated Easy Check calendar, use Calendar → Calendars → info beside that calendar → Delete Calendar. This deletes everything in that calendar. Otherwise delete each recurring Easy Check series and choose all events when prompted. Create a separate calendar before the next import where supported. Pausing the app does not remove imported events.
+
+## Optional email worker
+
+The Pages site prepares a JSON schedule. It cannot send email itself. Email requires a separately running Node.js 20+ worker and a Resend account with a usable sender address. This worker is intended for one personal schedule. No emails are sent until you start it.
+
+1. Select blocks, enable Daily reminders, enter the recipient and download the email schedule. Place it beside email-worker.mjs and model.mjs as email-schedule.json.
+2. On the computer or host running the worker, provide the environment variables RESEND_API_KEY and FROM_EMAIL. FROM_EMAIL must be a sender accepted by Resend. Keep the key out of the repository and the downloaded file.
+3. Run `node email-worker.mjs --preview` to check the file without sending. Run `node email-worker.mjs` to start delivery. Keep the process and host running.
+4. To change the schedule, replace email-schedule.json with a newly downloaded file. To pause, stop the worker or set enabled to false in the file. The worker checks the file each minute.
+
+The schedule uses the browser's time zone. Delivery is best effort and may be missed if the worker is offline at the scheduled minute. Check provider delivery logs and test with a future time. Email addresses in downloaded files are personal data; do not commit these files to the public repository.

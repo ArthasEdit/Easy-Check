@@ -117,3 +117,19 @@ if ('serviceWorker' in navigator) {
   });
 }
 render(); updatePermission();
+
+$('email-plan').addEventListener('submit', e => {
+  e.preventDefault();
+  if (!settings.enabled || !settings.selected.length) {
+    $('email-status').textContent = 'Enable Daily reminders and select at least one block first.';
+    return;
+  }
+  const email = $('email-address').value.trim();
+  const plan = {...settings, email, timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone};
+  const url = URL.createObjectURL(new Blob([JSON.stringify(plan,null,2)], {type:'application/json'}));
+  const a = document.createElement('a');
+  a.href = url; a.download = 'email-schedule.json';
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url),30000);
+  $('email-status').textContent = 'Schedule downloaded. Email starts only after the worker is configured and running.';
+});
