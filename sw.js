@@ -1,4 +1,4 @@
-const CACHE = 'easy-check-shell-netlify-v1';
+const CACHE = 'easy-check-shell-netlify-v2';
 const FILES = ['./','./index.html','./style.css','./app.mjs','./model.mjs','./push-client.mjs','./manifest.webmanifest','./icons/icon.svg','./icons/icon-192.png','./icons/icon-512.png'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(FILES)).then(() => self.skipWaiting()));
