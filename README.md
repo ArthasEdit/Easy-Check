@@ -1,6 +1,6 @@
 # Easy Check
 
-A mobile-first, installable daily reminder planner. Select any of eight consecutive 90-minute blocks from 09:00 to 21:00. A single delay of 0–1,440 minutes applies to every selected block. Delays can cross midnight. The default is 15 minutes. Settings are saved in the current browser on this device, and the schedule repeats daily.
+A mobile-first, installable daily reminder planner. Select any of eight consecutive 90-minute blocks from 09:00 to 21:00, with independent repeat weekdays per block and an optional inclusive date range. A single delay of 0–1,440 minutes applies to every selected block. Delays can cross midnight. The default is 15 minutes. Settings are saved in the current browser on this device. Each selected block defaults to all weekdays. Dates apply to the block start, so a long delay can deliver after the end date.
 
 ## Use
 
@@ -58,7 +58,7 @@ A web app cannot remove events already imported into Apple Calendar. If you impo
 
 ## Optional email worker
 
-The Pages site prepares a JSON schedule. It cannot send email itself. Email requires a separately running Node.js 20+ worker and a Resend account with a usable sender address. This worker is intended for one personal schedule. No emails are sent until you start it.
+The Pages site prepares a JSON schedule including the selected weekdays and date range. It cannot send email itself. Email requires a separately running Node.js 20+ worker and a Resend account with a usable sender address. This worker is intended for one personal schedule. No emails are sent until you start it.
 
 1. Select blocks, enable Daily reminders, enter the recipient and download the email schedule. Place it beside email-worker.mjs and model.mjs as email-schedule.json.
 2. On the computer or host running the worker, provide the environment variables RESEND_API_KEY and FROM_EMAIL. FROM_EMAIL must be a sender accepted by Resend. Keep the key out of the repository and the downloaded file.
@@ -66,3 +66,4 @@ The Pages site prepares a JSON schedule. It cannot send email itself. Email requ
 4. To change the schedule, replace email-schedule.json with a newly downloaded file. To pause, stop the worker or set enabled to false in the file. The worker checks the file each minute.
 
 The schedule uses the browser's time zone. Delivery is best effort and may be missed if the worker is offline at the scheduled minute. Check provider delivery logs and test with a future time. Email addresses in downloaded files are personal data; do not commit these files to the public repository.
+

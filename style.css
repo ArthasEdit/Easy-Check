@@ -66,3 +66,17 @@ footer{text-align:center;font-size:12px;color:var(--muted);margin-top:26px}foote
 
 .email-input{display:block;width:100%;border:1px solid #b9cac0;border-radius:12px;padding:12px;background:#f6f8f2;color:var(--ink);margin:8px 0 12px}
 #email-plan{margin-top:16px}
+
+.date-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+.date-fields label{font-size:14px;font-weight:700;min-width:0}
+.date-fields input{display:block;width:100%;min-width:0;margin-top:6px;border:1px solid #b9cac0;border-radius:12px;padding:10px;background:#f6f8f2;color:var(--ink)}
+.slot-card{border:1px solid var(--line);background:var(--paper);border-radius:15px;overflow:hidden}
+.slot-card .slot{border:0;border-radius:0;background:transparent}
+.slot-card:has(.slot input:checked){background:#e2f1e5;border-color:#78a88b}
+.weekdays{border:0;border-top:1px solid var(--line);margin:0 12px 10px;padding:8px 0 0;display:flex;flex-wrap:wrap;gap:5px}
+.weekdays[hidden]{display:none}
+.weekdays legend{font-size:11px;color:var(--muted);padding:0 4px}
+.weekdays label{display:flex;align-items:center;gap:3px;font-size:12px;background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:5px}
+.weekdays input{width:15px;height:15px;accent-color:var(--accent);margin:0}
+@media(max-width:360px){.date-fields{grid-template-columns:1fr}}
+
