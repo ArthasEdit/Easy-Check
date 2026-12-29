@@ -24,6 +24,8 @@ for (const slot of SLOTS) {
   const sub=document.createElement('small'); text.append(title,sub); label.append(input,text); card.append(label);
   const group=document.createElement('fieldset'); group.className='weekdays';
   const legend=document.createElement('legend'); legend.textContent='Repeat on'; group.append(legend);
+  const repeatLabel=document.createElement('div'); repeatLabel.className='repeat-label';
+  repeatLabel.textContent='Repeat on'; repeatLabel.setAttribute('aria-hidden','true'); group.append(repeatLabel);
   const options=document.createElement('div'); options.className='weekday-options'; group.append(options);
   const dayInputs=[];
   for (const day of [1,2,3,4,5,6,0]) {
